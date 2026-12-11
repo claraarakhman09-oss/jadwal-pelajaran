@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jadwal Pelajaran</title>
+<meta name="claude:search" content="Aplikasi web jadwal pelajaran Senin sampai Jumat. Pengguna memilih hari, melihat pelajaran, durasi, dan pelajaran yang sedang berlangsung. Ada juga alat belajar algoritma: penukaran uang greedy, faktorial dan Fibonacci rekursif, serta pemrograman dinamis. Jadwal bisa diedit dan dibagikan lewat kode agar dipakai kelas lain. Tampilan sederhana, bisa dibuka di ponsel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#667085;--ac:#2f6fed;--acbg:#e6eeff;--bd:#e3e6ee;--ok:#12805c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#e8ebf3;--mut:#9aa3b8;--ac:#7aa2ff;--acbg:#25305a;--bd:#2c3347;--ok:#4cd6a0}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--tx:#e8ebf3;--mut:#9aa3b8;--ac:#7aa2ff;--acbg:#25305a;--bd:#2c3347;--ok:#4cd6a0}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:.9rem}
+.tabs,.days{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.row .t{color:var(--mut);font-size:.85rem}
+.row.now{background:var(--acbg);margin:0 -14px;padding:10px 14px;border-radius:10px}
+.badge{background:var(--ok);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:999px;margin-left:6px}
+.sum{color:var(--mut);font-size:.9rem;margin-top:8px}
+input{font:inherit;width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:6px 0 10px}
+label{font-size:.85rem;color:var(--mut)}
+.out{background:var(--bg);border-radius:10px;padding:10px;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;white-space:pre-wrap;overflow-x:auto}
+.hide{display:none}
+h2{font-size:1.05rem;margin:0 0 4px}
+p.d{margin:0 0 8px;color:var(--mut);font-size:.9rem}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ed{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.ed input{margin:0}
+button.danger{color:#c0392b;padding:8px 12px}
+textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:6px 0 10px;resize:vertical}
+footer{color:var(--mut);font-size:.8rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Jadwal Pelajaran</h1>
+<p class="sub" id="sub"></p>
+<div class="tabs" id="tabs"></div>
+
+<section id="p-jadwal">
+  <div class="days" id="days"></div>
+  <div class="bar" id="bar"></div>
+  <div class="card" id="list"></div>
+  <div class="card hide" id="share"><h2>Bagikan ke kelas lain</h2><p class="d">Buat kode lalu kirim ke teman. Teman menempelkan kode di kolom ini dan menekan Terapkan.</p><textarea id="code" rows="3" placeholder="Kode jadwal"></textarea><div class="bar"><button id="mk">Buat kode</button><button id="ap" class="on">Terapkan kode</button></div><div class="sum" id="msg"></div></div>
+</section>
+
+<section id="p-greedy" class="hide">
+  <div class="card">
+    <h2>Penukaran Uang (Greedy)</h2>
+    <p class="d">Mengambil pecahan terbesar lebih dulu.</p>
+    <label for="g-n">Nominal (Rp)</label><input id="g-n" type="number" inputmode="numeric" value="87000">
+    <label for="g-k">Pecahan (pisah spasi)</label><input id="g-k" value="50000 20000 10000 5000 2000 1000">
+    <button class="on" id="g-go">Hitung</button>
+    <div class="out" id="g-out"></div>
+  </div>
+</section>
+
+<section id="p-rek" class="hide">
+  <div class="card">
+    <h2>Faktorial &amp; Fibonacci (Rekursif)</h2>
+    <p class="d">Fungsi yang memanggil dirinya sendiri sampai basis.</p>
+    <label for="r-n">Angka n (0–20)</label><input id="r-n" type="number" inputmode="numeric" value="6">
+    <button class="on" id="r-go">Hitung</button>
+    <div class="out" id="r-out"></div>
+  </div>
+</section>
+
+<section id="p-dp" class="hide">
+  <div class="card">
+    <h2>Pemrograman Dinamis</h2>
+    <p class="d">Menyimpan hasil sub-masalah agar tidak dihitung ulang.</p>
+    <label for="d-n">Fibonacci ke-n (0–90)</label><input id="d-n" type="number" inputmode="numeric" value="50">
+    <label for="d-m">Nominal koin</label><input id="d-m" type="number" inputmode="numeric" value="6">
+    <label for="d-k">Pecahan koin (pisah spasi)</label><input id="d-k" value="1 3 4">
+    <button class="on" id="d-go">Hitung &amp; bandingkan dengan greedy</button>
+    <div class="out" id="d-out"></div>
+  </div>
+</section>
+
+<footer>Dibuat dari program Python: if else, for, def, greedy, rekursif, dan dinamis.</footer>
+</main>
+<script>
+const DEFAULT={
+Senin:[["Upacara","06.45","08.15"],["Bahasa Inggris Wajib","08.15","10.45"],["PPKn","10.45","13.00"],["PAI","13.00","15.15"]],
+Selasa:[["Literasi","06.45","07.35"],["Sosiologi","07.35","08.55"],["Seni Rupa","08.55","10.15"],["Ekonomi","10.30","11.50"],["Bahasa Indonesia","12.35","13.55"],["Matematika","13.55","15.15"]],
+Rabu:[["Literasi","06.45","07.35"],["Sosiologi","07.35","08.55"],["Ekonomi","08.55","10.15"],["Bahasa Inggris Tingkat Lanjut","10.30","11.50"],["Geografi","12.35","13.55"],["Bahasa Madura","13.55","15.15"]],
+Kamis:[["Literasi","06.45","07.35"],["Sejarah","07.35","08.55"],["PJOK","08.55","11.10"],["Informatika","11.10","13.15"],["Bahasa Inggris Tingkat Lanjut","13.15","15.15"]],
+Jumat:[["Geografi","06.45","08.15"],["Matematika","08.15","10.00"],["Informatika","10.00","13.45"],["Bahasa Indonesia","13.45","15.15"]]
+};
+const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const KEY="jadwal-v1";
+let JADWAL=JSON.parse(JSON.stringify(DEFAULT)),KELAS="",editing=false,konfirm=false;
+try{const s=valid(JSON.parse(localStorage.getItem(KEY)||"null"));if(s){JADWAL=s.jadwal;KELAS=s.kelas}}catch(e){}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify({kelas:KELAS,jadwal:JADWAL}))}catch(e){}}
+function valid(o){
+  if(!o||typeof o.jadwal!=="object"||!o.jadwal)return null;const r={};
+  for(const h of Object.keys(o.jadwal).slice(0,7)){const a=o.jadwal[h];if(!Array.isArray(a))continue;
+    r[h.slice(0,20)]=a.slice(0,15).map(p=>[String(p[0]||"").slice(0,60),/^\d\d\.\d\d$/.test(p[1])?p[1]:"07.00",/^\d\d\.\d\d$/.test(p[2])?p[2]:"08.00"]);}
+  return Object.keys(r).length?{kelas:String(o.kelas||"").slice(0,30),jadwal:r}:null;
+}
+const $=id=>document.getElementById(id);
+const menit=j=>{const [h,m]=j.split(".").map(Number);return h*60+m};
+let nama=Object.keys(JADWAL);
+const now=new Date(),hariIni=HARI[now.getDay()],mnt=now.getHours()*60+now.getMinutes();
+let hari=nama.includes(hariIni)?hariIni:nama[0];
+
+function tampilBaca(){
+  $("days").innerHTML="";
+  for(const h of nama){
+    const b=document.createElement("button");
+    b.textContent=h+(h===hariIni?" •":"");
+    if(h===hari)b.className="on";
+    b.onclick=()=>{hari=h;tampilJadwal()};
+    $("days").appendChild(b);
+  }
+  let total=0,terlama=["",0],html="";
+  for(const [mp,a,b] of JADWAL[hari]){
+    const dur=menit(b)-menit(a);
+    total+=dur;
+    if(dur>terlama[1])terlama=[mp,dur];
+    const aktif=hari===hariIni&&mnt>=menit(a)&&mnt<menit(b);
+    html+=`<div class="row${aktif?" now":""}"><div><strong>${esc(mp)}</strong>${aktif?'<span class="badge">Sedang berlangsung</span>':""}<div class="t">${esc(a)} – ${esc(b)}</div></div><div class="t">${dur} mnt</div></div>`;
+  }
+  $("list").innerHTML=html+`<div class="sum">Total ${Math.floor(total/60)} jam ${total%60} menit · Terlama: ${esc(terlama[0])} (${terlama[1]} menit)</div>`;
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fm=v=>v.replace(":","."),tm=v=>v.replace(".",":");
+const jm=m=>String(Math.floor(m/60)).padStart(2,"0")+"."+String(m%60).padStart(2,"0");
+
+function tampilJadwal(){
+  $("sub").textContent=KELAS?"Kelas "+KELAS:(editing?"Mode edit: perubahan tersimpan otomatis di perangkat ini":"Jadwal bisa diedit untuk kelas mana pun");
+  tampilBaca();
+  if(editing)tampilEdit();
+  $("share").classList.toggle("hide",!editing);
+  tampilBar();
+}
+function tampilBar(){
+  const b=$("bar");b.innerHTML="";
+  const add=(t,f,c)=>{const x=document.createElement("button");x.textContent=t;if(c)x.className=c;x.onclick=f;b.appendChild(x)};
+  add(editing?"Selesai":"Edit jadwal",()=>{
+    if(editing){for(const h of nama)JADWAL[h].sort((p,q)=>(menit(p[1])||0)-(menit(q[1])||0));simpan()}
+    editing=!editing;konfirm=false;tampilJadwal();
+  },editing?"on":"");
+  if(editing)add(konfirm?"Yakin? Ketuk lagi untuk reset":"Reset ke awal",()=>{
+    if(konfirm){JADWAL=JSON.parse(JSON.stringify(DEFAULT));KELAS="";nama=Object.keys(JADWAL);hari=nama[0];simpan();konfirm=false}
+    else konfirm=true;
+    tampilJadwal();
+  },"danger");
+}
+function tampilEdit(){
+  let h=`<label for="kelas">Nama kelas</label><input id="kelas" value="${esc(KELAS)}" placeholder="mis. XI IPS 2">`;
+  JADWAL[hari].forEach((p,i)=>{h+=`<div class="ed"><input data-i="${i}" data-f="0" value="${esc(p[0])}" placeholder="Mata pelajaran" style="grid-column:1/-1"><input type="time" data-i="${i}" data-f="1" value="${tm(p[1])}"><input type="time" data-i="${i}" data-f="2" value="${tm(p[2])}"><button class="danger" data-del="${i}" aria-label="Hapus">✕</button></div>`});
+  h+=`<div class="bar" style="margin-top:10px"><button id="tambah">+ Tambah pelajaran</button></div>`;
+  $("list").innerHTML=h;
+  $("kelas").oninput=e=>{KELAS=e.target.value;simpan()};
+  $("list").querySelectorAll("input[data-i]").forEach(el=>el.oninput=()=>{
+    const f=+el.dataset.f;JADWAL[hari][el.dataset.i][f]=f?fm(el.value):el.value;simpan();
+  });
+  $("list").querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{JADWAL[hari].splice(+el.dataset.del,1);simpan();tampilJadwal()});
+  $("tambah").onclick=()=>{
+    const L=JADWAL[hari],akhir=L.length?menit(L[L.length-1][2])||420:405;
+    L.push(["Pelajaran baru",jm(akhir),jm(akhir+45)]);simpan();tampilJadwal();
+  };
+}
+$("mk").onclick=()=>{
+  const k=btoa(unescape(encodeURIComponent(JSON.stringify({kelas:KELAS,jadwal:JADWAL}))));
+  $("code").value=k;$("code").select();
+  try{navigator.clipboard.writeText(k)}catch(e){}
+  $("msg").textContent="Kode dibuat. Salin dan kirim ke teman.";
+};
+$("ap").onclick=()=>{
+  try{
+    const s=valid(JSON.parse(decodeURIComponent(escape(atob($("code").value.trim())))));
+    if(!s)throw 0;
+    JADWAL=s.jadwal;KELAS=s.kelas;nama=Object.keys(JADWAL);hari=nama[0];simpan();
+    $("msg").textContent="Jadwal berhasil diterapkan.";tampilJadwal();
+  }catch(e){$("msg").textContent="Kode tidak valid."}
+};
+
+// Greedy
+function greedy(n,koin){
+  koin=[...koin].sort((a,b)=>b-a);const hasil=[];
+  for(const k of koin){while(n>=k){n-=k;hasil.push(k)}}
+  return n===0?hasil:null;
+}
+// Rekursif
+const faktorial=n=>n<=1?1:n*faktorial(n-1);
+const fibRek=n=>n<=1?n:fibRek(n-1)+fibRek(n-2);
+// Dinamis
+function fibDP(n){if(n<=1)return BigInt(n);let a=0n,b=1n;for(let i=2;i<=n;i++)[a,b]=[b,a+b];return b}
+function tukarDP(m,koin){
+  const dp=[0,...Array(m).fill(Infinity)];
+  for(let i=1;i<=m;i++)for(const k of koin)if(k<=i&&dp[i-k]+1<dp[i])dp[i]=dp[i-k]+1;
+  return dp[m]===Infinity?null:dp[m];
+}
+const angka=s=>s.trim().split(/\s+/).map(Number).filter(x=>x>0);
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+
+$("g-go").onclick=()=>{
+  const h=greedy(+$("g-n").value,angka($("g-k").value));
+  $("g-out").textContent=h===null?"Tidak bisa ditukar dengan pecahan tersebut.":
+    "Hasil: "+h.map(rp).join(" + ")+"\nJumlah lembar/koin: "+h.length;
+};
+$("r-go").onclick=()=>{
+  const n=Math.max(0,Math.min(20,+$("r-n").value|0));
+  $("r-out").textContent=`${n}! = ${faktorial(n)}\nFibonacci: `+Array.from({length:n+1},(_,i)=>fibRek(i)).join(", ");
+};
+$("d-go").onclick=()=>{
+  const n=Math.max(0,Math.min(90,+$("d-n").value|0)),m=+$("d-m").value,k=angka($("d-k").value);
+  const g=greedy(m,k),d=tukarDP(m,k);
+  $("d-out").textContent=`Fibonacci ke-${n} = ${fibDP(n)}\n\nNominal ${m}, pecahan [${k.join(", ")}]\nGreedy : ${g?g.length+" koin ("+g.join("+")+")":"gagal"}\nDinamis: ${d===null?"gagal":d+" koin"}`+
+    (g&&d!==null&&g.length>d?"\n\nGreedy tidak optimal di sini, dinamis menang.":"");
+};
+
+// Tab
+const T=[["jadwal","Jadwal"],["greedy","Greedy"],["rek","Rekursif"],["dp","Dinamis"]];
+function tab(id){
+  $("tabs").innerHTML="";
+  for(const [k,v] of T){
+    const b=document.createElement("button");b.textContent=v;if(k===id)b.className="on";
+    b.onclick=()=>tab(k);$("tabs").appendChild(b);
+    $("p-"+k).classList.toggle("hide",k!==id);
+  }
+}
+tab("jadwal");tampilJadwal();
+</script>
+</body>
+</html>
